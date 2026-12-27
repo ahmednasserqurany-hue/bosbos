@@ -2290,6 +2290,15 @@
       initBokeh();
       resizeFireworks();
       animateBokeh();
+    /* Auto-load all photos & video directly from the GitHub folder */
+      MEDIA_SLOTS.forEach(slot => {
+        mediaStore.set(slot.name, {
+          url: slot.name,
+          type: slot.type,
+          filename: slot.name
+        });
+        applyMediaToFrames(slot.name);
+      });
     });
   </script>
 </body>

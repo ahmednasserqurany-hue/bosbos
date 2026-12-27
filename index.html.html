@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little Thank You for Being You ❤️</title>
+  <style>
+    /* ============================================================
+       WARM CINEMATIC ELEGANCE — DESIGN TOKENS
+    ============================================================ */
+    :root {
+      --midnight: #111014;
+      --charcoal: #211D20;
+      --charcoal-soft: #2A2529;
+      --gold: #D6B779;
+      --gold-dim: rgba(214, 183, 121, 0.34);
+      --gold-glow: rgba(214, 183, 121, 0.16);
+      --cream: #F4EBDD;
+      --rose: #B98787;
+      --beige: #D8C6AE;
+      --font-serif: Georgia, "Times New Roman", "Palatino Linotype", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --ease-cine: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--midnight);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--midnight);
+      color: var(--cream);
+      overflow-x: hidden;
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img, video {
+      max-width: 100%;
+      display: block;
+    }
+
+    /* ============================================================
+       ATMOSPHERIC LAYERS (GRAIN, LIGHT LEAKS, BOKEH, FIREWORKS)
+    ============================================================ */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.04;
+      background-image:
+        radial-gradient(rgba(244, 235, 221, 0.75) 1px, transparent 0),
+        radial-gradient(rgba(214, 183, 121, 0.55) 1px, transparent 0);
+      background-size: 4px 4px, 7px 7px;
+      background-position: 0 0, 2px 3px;
+    }
+
+    .light-leaks {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background:
+        radial-gradient(ellipse 55% 45% at 12% 18%, rgba(214, 183, 121, 0.13), transparent 70%),
+        radial-gradient(ellipse 48% 42% at 88% 72%, rgba(185, 135, 135, 0.14), transparent 72%),
+        radial-gradient(ellipse 42% 38% at 50% 96%, rgba(214, 183, 121, 0.09), transparent 70%);
+    }
+
+    #bokehCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    #fireworksCanvas.active {
+      opacity: 1;
+    }
+
+    /* ============================================================
+       MINIMAL NAVIGATION (PRESENTATION MODE)
+    ============================================================ */
+    .cine-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.15rem 2.25rem;
+      background: linear-gradient(to bottom, rgba(17, 16, 20, 0.9), rgba(17, 16, 20, 0));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .nav-chapters {
+      display: flex;
+      align-items: center;
+      gap: 1.45rem;
+    }
+
+    .nav-chapters a {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--beige);
+      opacity: 0.78;
+      transition: color 0.3s ease, opacity 0.3s ease;
+    }
+
+    .nav-chapters a:hover {
+      color: var(--gold);
+      opacity: 1;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .chime-btn {
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 0.42rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--gold-dim);
+      color: var(--cream);
+      background: rgba(33, 29, 32, 0.65);
+      transition: all 0.3s ease;
+    }
+
+    .chime-btn:hover,
+    .chime-btn.playing {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(214, 183, 121, 0.12);
+    }
+
+    /* ============================================================
+       MINIMAL FLOATING MUSIC INDICATOR
+    ============================================================ */
+    .music-indicator {
+      position: fixed;
+      left: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 82;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(17, 16, 20, 0.78);
+      border: 1px solid rgba(214, 183, 121, 0.35);
+      color: var(--cream);
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .music-indicator:hover,
+    .music-indicator.is-playing {
+      border-color: var(--gold);
+      box-shadow: 0 14px 36px rgba(214, 183, 121, 0.16);
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+      width: 12px;
+    }
+
+    .eq-bars i {
+      display: block;
+      width: 2px;
+      height: 4px;
+      background: var(--gold);
+      border-radius: 2px;
+      transition: height 0.2s ease;
+    }
+
+    .music-indicator.is-playing .eq-bars i:nth-child(1) {
+      animation: eqBounce 0.9s ease-in-out infinite;
+    }
+    .music-indicator.is-playing .eq-bars i:nth-child(2) {
+      animation: eqBounce 0.65s ease-in-out 0.15s infinite;
+    }
+    .music-indicator.is-playing .eq-bars i:nth-child(3) {
+      animation: eqBounce 0.8s ease-in-out 0.3s infinite;
+    }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 3px; }
+      50% { height: 11px; }
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .fp-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cream);
+      padding: 0.15rem 0.2rem;
+    }
+
+    .fp-icon-wrap {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-dim);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      background: rgba(214, 183, 121, 0.08);
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .floating-player.playing .fp-icon-wrap {
+      background: var(--gold);
+      color: var(--midnight);
+      border-color: var(--gold);
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      width: 14px;
+    }
+
+    .eq-bars span {
+      display: block;
+      width: 2px;
+      height: 4px;
+      background: var(--gold);
+      border-radius: 2px;
+      transition: height 0.2s ease;
+    }
+
+    .floating-player.playing .eq-bars span:nth-child(1) {
+      animation: eqPulse 0.75s ease-in-out infinite;
+    }
+    .floating-player.playing .eq-bars span:nth-child(2) {
+      animation: eqPulse 0.55s ease-in-out 0.15s infinite;
+    }
+    .floating-player.playing .eq-bars span:nth-child(3) {
+      animation: eqPulse 0.9s ease-in-out 0.3s infinite;
+    }
+    .floating-player.playing .eq-bars span:nth-child(4) {
+      animation: eqPulse 0.65s ease-in-out 0.2s infinite;
+    }
+
+    @keyframes eqPulse {
+      0%, 100% { height: 3px; }
+      50% { height: 12px; }
+    }
+
+    .fp-volume-wrap {
+      width: 0;
+      opacity: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      transition: width 0.3s var(--ease-cine), opacity 0.3s ease;
+    }
+
+    .floating-player:hover .fp-volume-wrap,
+    .floating-player:focus-within .fp-volume-wrap {
+      width: 72px;
+      opacity: 1;
+      margin-left: 0.2rem;
+    }
+
+    .fp-volume {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 68px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(244, 235, 221, 0.25);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .fp-volume::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--gold);
+      cursor: pointer;
+    }
+
+    .fp-volume::-moz-range-thumb {
+      width: 11px;
+      height: 11px;
+      border: none;
+      border-radius: 50%;
+      background: var(--gold);
+      cursor: pointer;
+    }
+
+    @media (max-width: 820px) {
+      .nav-chapters { display: none; }
+      .cine-nav { padding: 1rem 1.25rem; }
+      .brand { font-size: 0.95rem; }
+    }
+
+    /* ============================================================
+       SHARED SCENE UTILITIES & SCROLL REVEAL
+    ============================================================ */
+    main {
+      position: relative;
+      z-index: 10;
+    }
+
+    .scene {
+      position: relative;
+      width: 100%;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.7rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.65rem;
+    }
+
+    .scene-heading {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+      line-height: 1.14;
+      color: var(--cream);
+      letter-spacing: 0.01em;
+    }
+
+    .scene-sub {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--beige);
+      font-size: 1.08rem;
+      max-width: 440px;
+      line-height: 1.6;
+    }
+
+    .scene-intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(214, 183, 121, 0.16);
+      padding-bottom: 1.75rem;
+    }
+
+    .hairline {
+      display: inline-block;
+      width: 48px;
+      height: 1px;
+      background: var(--gold-dim);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.95s var(--ease-cine), transform 0.95s var(--ease-cine);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       PHOTO FRAME SYSTEM (NO CROPPED FACES)
+    ============================================================ */
+    .photo-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 30% 25%, #2D262B, #161419);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-frame img,
+    .photo-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      transition: transform 0.9s var(--ease-cine), opacity 0.5s ease;
+    }
+
+    .photo-frame.has-media .photo-emblem {
+      display: none;
+    }
+
+    .photo-emblem {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      color: var(--gold);
+      opacity: 0.55;
+      text-align: center;
+      padding: 1rem;
+      user-select: none;
+    }
+
+    .photo-emblem svg {
+      width: 28px;
+      height: 28px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.25;
+    }
+
+    .photo-emblem span {
+      font-size: 0.65rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--beige);
+    }
+
+    /* ============================================================
+       SCENE 1: THE BEGINNING (HERO OPENING)
+    ============================================================ */
+    .scene-hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 3.5rem;
+      padding: 7rem 6vw 4rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .hero-copy {
+      max-width: 620px;
+    }
+
+    .hero-quote {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.4rem, 5vw, 4.4rem);
+      line-height: 1.14;
+      color: var(--cream);
+      margin-top: 0.5rem;
+      margin-bottom: 1.65rem;
+    }
+
+    .hero-quote em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .hero-lead {
+      font-size: 1.05rem;
+      color: var(--beige);
+      max-width: 480px;
+      margin-bottom: 2.5rem;
+      line-height: 1.75;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 0.76rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: rgba(214, 183, 121, 0.08);
+      transition: all 0.35s var(--ease-cine);
+    }
+
+    .hero-cta:hover {
+      background: var(--gold);
+      color: var(--midnight);
+      transform: translateY(-2px);
+    }
+
+    .hero-visual {
+      justify-self: center;
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+    }
+
+    .hero-frame-border {
+      padding: 10px;
+      border: 1px solid var(--gold-dim);
+      border-radius: 6px;
+      background: rgba(33, 29, 32, 0.55);
+      box-shadow: 0 36px 85px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+    }
+
+    .hero-frame-border .photo-frame {
+      aspect-ratio: 3 / 4;
+      border-radius: 3px;
+    }
+
+    .hero-frame-border .photo-frame:hover img {
+      transform: scale(1.03);
+    }
+
+    .hero-frame-note {
+      margin-top: 0.9rem;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.95rem;
+      color: var(--beige);
+    }
+
+    @media (max-width: 900px) {
+      .scene-hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 6.5rem 1.5rem 4rem;
+        gap: 2.5rem;
+      }
+      .hero-copy { margin: 0 auto; }
+      .hero-lead { margin-left: auto; margin-right: auto; }
+      .hero-visual { max-width: 330px; }
+    }
+
+    /* ============================================================
+       SCENE 2: THE ART OF YOU (ASYMMETRICAL EDITORIAL SPREAD)
+    ============================================================ */
+    .scene-art {
+      padding: 7.5rem 6vw;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .editorial-spread {
+      margin-top: 4.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6rem;
+    }
+
+    .spread-row {
+      display: grid;
+      align-items: center;
+      gap: 3rem;
+    }
+
+    .spread-row.row-1 {
+      grid-template-columns: 1.25fr 0.75fr;
+    }
+
+    .spread-row.row-2 {
+      grid-template-columns: 0.8fr 1.2fr;
+    }
+
+    .editorial-portrait {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(214, 183, 121, 0.2);
+      border-radius: 4px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.58);
+      cursor: pointer;
+    }
+
+    .editorial-portrait.aspect-wide .photo-frame {
+      aspect-ratio: 4 / 3;
+    }
+
+    .editorial-portrait.aspect-tall {
+      max-width: 440px;
+      justify-self: end;
+      width: 100%;
+    }
+
+    .editorial-portrait.aspect-tall .photo-frame {
+      aspect-ratio: 3 / 4;
+    }
+
+    .editorial-portrait .photo-frame:hover img {
+      transform: scale(1.035);
+    }
+
+    .editorial-note {
+      padding: 1.5rem 0;
+    }
+
+    .editorial-num {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 3.2rem;
+      line-height: 1;
+      color: var(--gold);
+      opacity: 0.72;
+      margin-bottom: 1rem;
+    }
+
+    .editorial-note p {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.5vw, 2.15rem);
+      line-height: 1.42;
+      color: var(--cream);
+      max-width: 380px;
+    }
+
+    .editorial-sub {
+      display: block;
+      margin-top: 0.85rem;
+      font-size: 0.92rem;
+      color: var(--beige);
+      max-width: 360px;
+    }
+
+    @media (max-width: 860px) {
+      .scene-art { padding: 5.5rem 1.5rem; }
+      .editorial-spread { gap: 3.5rem; margin-top: 3rem; }
+      .spread-row.row-1,
+      .spread-row.row-2 {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      .spread-row.row-2 .editorial-portrait { order: 1; justify-self: center; }
+      .spread-row.row-2 .editorial-note { order: 2; }
+    }
+
+    /* ============================================================
+       SCENE 3: EVERYTHING I ADORE (INTERACTIVE SPLIT STAGE)
+    ============================================================ */
+    .scene-adore {
+      background: linear-gradient(180deg, rgba(33, 29, 32, 0.75), rgba(17, 16, 20, 0.95));
+      border-top: 1px solid rgba(214, 183, 121, 0.12);
+      border-bottom: 1px solid rgba(214, 183, 121, 0.12);
+      padding: 7.5rem 6vw;
+    }
+
+    .adore-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .adore-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 2rem;
+      margin: 2.5rem 0 3.25rem;
+      border-bottom: 1px solid rgba(214, 183, 121, 0.18);
+      padding-bottom: 0.95rem;
+    }
+
+    .adore-tab {
+      position: relative;
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      color: var(--beige);
+      opacity: 0.65;
+      padding: 0.3rem 0;
+      transition: color 0.3s ease, opacity 0.3s ease;
+    }
+
+    .adore-tab::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -0.98rem;
+      height: 2px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s var(--ease-cine);
+    }
+
+    .adore-tab:hover,
+    .adore-tab.active {
+      color: var(--gold);
+      opacity: 1;
+    }
+
+    .adore-tab.active::after {
+      transform: scaleX(1);
+    }
+
+    .adore-stage {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 3.5rem;
+      align-items: center;
+      min-height: 390px;
+      transition: opacity 0.38s ease, transform 0.38s var(--ease-cine);
+    }
+
+    .adore-stage.switching {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .adore-visual {
+      width: 100%;
+      max-width: 370px;
+      aspect-ratio: 4 / 5;
+      border: 1px solid rgba(214, 183, 121, 0.22);
+      border-radius: 4px;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.56);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .adore-visual .photo-frame:hover img {
+      transform: scale(1.03);
+    }
+
+    .adore-reflection-col {
+      border-left: 1px solid var(--gold-dim);
+      padding-left: 2.75rem;
+    }
+
+    .adore-index-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .adore-number {
+      font-family: var(--font-serif);
+      font-size: clamp(2.8rem, 5.5vw, 4.4rem);
+      line-height: 1;
+      color: var(--gold);
+    }
+
+    .adore-quality-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--rose);
+    }
+
+    .adore-reflection {
+      font-family: var(--font-serif);
+      font-size: clamp(1.38rem, 2.3vw, 1.98rem);
+      line-height: 1.54;
+      color: var(--cream);
+      max-width: 580px;
+    }
+
+    .adore-mini-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.4rem;
+      margin-top: 3.5rem;
+      padding-top: 2.25rem;
+      border-top: 1px solid rgba(214, 183, 121, 0.14);
+    }
+
+    .adore-mini-card {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: 4px;
+      border: 1px solid rgba(214, 183, 121, 0.2);
+      cursor: pointer;
+    }
+
+    .adore-mini-card .photo-frame:hover img {
+      transform: scale(1.04);
+    }
+
+    .adore-mini-cap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 1.9rem 0.9rem 0.75rem;
+      background: linear-gradient(to top, rgba(17, 16, 20, 0.9), transparent);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.92rem;
+      color: var(--cream);
+      pointer-events: none;
+    }
+
+    @media (max-width: 820px) {
+      .scene-adore { padding: 5.5rem 1.5rem; }
+      .adore-tabs { gap: 0.65rem 1.3rem; }
+      .adore-tab::after { bottom: -0.25rem; }
+      .adore-stage { grid-template-columns: 1fr; gap: 2rem; }
+      .adore-visual { margin: 0 auto; max-width: 310px; }
+      .adore-reflection-col {
+        border-left: none;
+        border-top: 1px solid var(--gold-dim);
+        padding-left: 0;
+        padding-top: 1.5rem;
+      }
+      .adore-mini-strip {
+        grid-template-columns: 1fr;
+        max-width: 310px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+    }
+
+    /* ============================================================
+       SCENE 4: LITTLE PIECES OF HAPPINESS (TRIO & VIDEO REEL)
+    ============================================================ */
+    .scene-happiness {
+      padding: 7.5rem 6vw;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .story-trio {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 2.2rem;
+      margin-top: 3.75rem;
+      align-items: stretch;
+    }
+
+    .story-side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2.2rem;
+      justify-content: space-between;
+    }
+
+    .story-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--charcoal);
+      border-radius: 4px;
+      border: 1px solid rgba(214, 183, 121, 0.18);
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.48);
+      cursor: pointer;
+    }
+
+    .story-card.video-feature {
+      aspect-ratio: 3 / 4;
+      cursor: default;
+    }
+
+    .story-card.side-photo {
+      aspect-ratio: 4 / 3;
+    }
+
+    .story-card .photo-frame:hover img {
+      transform: scale(1.04);
+    }
+
+    .masonry-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 2.25rem 1.2rem 1rem;
+      background: linear-gradient(to top, rgba(17, 16, 20, 0.9), transparent);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--cream);
+      pointer-events: none;
+    }
+
+    .custom-video-controls {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      background: linear-gradient(to top, rgba(17, 16, 20, 0.9), transparent);
+    }
+
+    .vc-btn {
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(17, 16, 20, 0.65);
+      color: var(--gold);
+      transition: all 0.25s ease;
+    }
+
+    .vc-btn:hover {
+      border-color: var(--gold);
+      background: rgba(214, 183, 121, 0.18);
+    }
+
+    .vc-progress {
+      flex: 1;
+      height: 4px;
+      background: rgba(244, 235, 221, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .vc-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: var(--gold);
+      transition: width 0.1s linear;
+    }
+
+    @media (max-width: 860px) {
+      .scene-happiness { padding: 5.5rem 1.5rem; }
+      .story-trio { grid-template-columns: 1fr; }
+    }
+
+    /* ============================================================
+       SCENE 5: WORDS I MEAN (SEALED ENVELOPE -> CREAM LETTER)
+    ============================================================ */
+    .scene-letter {
+      background: var(--charcoal);
+      padding: 8rem 1.5rem;
+      text-align: center;
+      border-top: 1px solid rgba(214, 183, 121, 0.12);
+      border-bottom: 1px solid rgba(214, 183, 121, 0.12);
+    }
+
+    .letter-stage {
+      max-width: 760px;
+      margin: 3.25rem auto 0;
+      position: relative;
+    }
+
+    .envelope-wrap {
+      width: min(420px, 90vw);
+      height: 265px;
+      margin: 0 auto;
+      position: relative;
+      background: #2C2528;
+      border: 1px solid var(--gold-dim);
+      border-radius: 6px;
+      box-shadow: 0 32px 75px rgba(0, 0, 0, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.65s ease, transform 0.65s var(--ease-cine);
+    }
+
+    .envelope-wrap.hidden {
+      opacity: 0;
+      transform: translateY(-20px) scale(0.95);
+      pointer-events: none;
+      display: none;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 55%;
+      background: linear-gradient(160deg, #352C30, #272023);
+      clip-path: polygon(0 0, 50% 82%, 100% 0);
+      border-top: 1px solid rgba(214, 183, 121, 0.3);
+    }
+
+    .wax-seal-btn {
+      position: relative;
+      z-index: 4;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #D6B779, #A68246);
+      color: var(--midnight);
+      font-family: var(--font-serif);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 700;
+      line-height: 1.28;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52), 0 0 0 5px rgba(214, 183, 121, 0.18);
+      transition: transform 0.35s var(--ease-cine), box-shadow 0.35s ease;
+    }
+
+    .wax-seal-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.6), 0 0 0 8px rgba(214, 183, 121, 0.25);
+    }
+
+    .letter-paper {
+      width: 100%;
+      background: var(--cream);
+      color: var(--midnight);
+      text-align: left;
+      padding: clamp(2.2rem, 5vw, 4rem);
+      border-radius: 4px;
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(214, 183, 121, 0.55);
+      display: none;
+      opacity: 0;
+      transform: translateY(28px) scale(0.97);
+      transition: opacity 0.85s var(--ease-cine), transform 0.85s var(--ease-cine);
+    }
+
+    .letter-paper.visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .letter-polaroid {
+      float: right;
+      width: 175px;
+      background: #FFFFFF;
+      padding: 9px 9px 26px;
+      margin: 0 0 1.25rem 1.75rem;
+      transform: rotate(2.6deg);
+      box-shadow: 0 14px 32px rgba(17, 16, 20, 0.22);
+      border: 1px solid rgba(17, 16, 20, 0.08);
+      cursor: pointer;
+    }
+
+    .letter-polaroid .photo-frame {
+      aspect-ratio: 3 / 4;
+    }
+
+    .letter-polaroid-cap {
+      display: block;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.78rem;
+      color: #5A4B42;
+      text-align: center;
+      margin-top: 0.5rem;
+    }
+
+    .letter-salutation {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      color: var(--midnight);
+      margin-bottom: 1.35rem;
+    }
+
+    .letter-body p {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      line-height: 1.85;
+      color: #2B2421;
+      margin-bottom: 1.15rem;
+    }
+
+    .letter-sign {
+      margin-top: 2rem;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.22rem;
+      color: #6B4D3E;
+    }
+
+    .letter-reclose {
+      margin-top: 2rem;
+      display: inline-block;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #6B4D3E;
+      border-bottom: 1px solid rgba(107, 77, 62, 0.45);
+      padding-bottom: 2px;
+    }
+
+    @media (max-width: 600px) {
+      .letter-polaroid {
+        float: none;
+        margin: 0 auto 1.75rem;
+        width: 155px;
+      }
+    }
+
+    /* ============================================================
+       SCENE 6: TO MORE BEAUTIFUL MOMENTS (NEW YEAR FINALE)
+    ============================================================ */
+    .scene-finale {
+      min-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6.5rem 1.5rem;
+      position: relative;
+      z-index: 46;
+    }
+
+    .finale-heading {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.4rem, 5.5vw, 4.6rem);
+      line-height: 1.15;
+      color: var(--cream);
+      margin-top: 0.65rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .finale-wishes {
+      font-family: var(--font-serif);
+      font-size: clamp(1.08rem, 2vw, 1.35rem);
+      line-height: 1.8;
+      color: var(--beige);
+      max-width: 600px;
+      margin: 0 auto 1.75rem;
+    }
+
+    .finale-closing {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.25rem;
+      color: var(--gold);
+      margin-bottom: 2.5rem;
+    }
+
+    .fireworks-btn {
+      padding: 0.85rem 2rem;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      color: var(--midnight);
+      background: linear-gradient(135deg, #D6B779, #E8CFA0);
+      font-size: 0.76rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(214, 183, 121, 0.28);
+      transition: transform 0.3s var(--ease-cine), box-shadow 0.3s ease;
+    }
+
+    .fireworks-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 40px rgba(214, 183, 121, 0.42);
+    }
+
+    /* ============================================================
+       LIGHTBOX VIEWER
+    ============================================================ */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(11, 10, 14, 0.94);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      max-width: 900px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .lightbox-media {
+      max-height: 74vh;
+      max-width: 100%;
+      object-fit: contain;
+      border-radius: 4px;
+      border: 1px solid var(--gold-dim);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+    }
+
+    .lightbox-caption {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--beige);
+      font-size: 1.05rem;
+      text-align: center;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.75rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--gold-dim);
+      color: var(--cream);
+      background: rgba(33, 29, 32, 0.8);
+    }
+
+    /* ============================================================
+       DISCREET OWNER MODE (HIDDEN FROM PRESENTATION VIEW)
+    ============================================================ */
+    .owner-toggle-btn {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 80;
+      font-size: 0.65rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(214, 183, 121, 0.25);
+      background: rgba(17, 16, 20, 0.72);
+      color: var(--beige);
+      opacity: 0.45;
+      transition: opacity 0.3s ease, border-color 0.3s ease;
+    }
+
+    .owner-toggle-btn:hover {
+      opacity: 1;
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .owner-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(400px, 94vw);
+      z-index: 100;
+      background: #1A171B;
+      border-left: 1px solid var(--gold-dim);
+      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.7);
+      transform: translateX(100%);
+      transition: transform 0.45s var(--ease-cine);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem;
+      overflow-y: auto;
+    }
+
+    .owner-drawer.open {
+      transform: translateX(0);
+    }
+
+    .owner-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(214, 183, 121, 0.18);
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .owner-drawer-title {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      color: var(--gold);
+    }
+
+    .owner-bulk-box {
+      padding: 1rem;
+      border: 1px dashed var(--gold-dim);
+      border-radius: 6px;
+      text-align: center;
+      margin-bottom: 1.25rem;
+      background: rgba(214, 183, 121, 0.05);
+    }
+
+    .owner-bulk-btn {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      border-radius: 999px;
+      background: var(--gold);
+      color: var(--midnight);
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .owner-status {
+      margin-top: 0.65rem;
+      font-size: 0.78rem;
+      color: var(--beige);
+    }
+
+    .owner-slot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .owner-slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(214, 183, 121, 0.12);
+    }
+
+    .owner-slot-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .owner-slot-name {
+      font-size: 0.72rem;
+      color: var(--cream);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .owner-slot-state {
+      font-size: 0.65rem;
+      color: var(--beige);
+      opacity: 0.75;
+    }
+
+    .owner-slot-state.loaded {
+      color: var(--gold);
+      opacity: 1;
+    }
+
+    .owner-pick-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--gold-dim);
+      color: var(--gold);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Atmospheric Layers -->
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="light-leaks" aria-hidden="true"></div>
+  <canvas id="bokehCanvas" aria-hidden="true"></canvas>
+  <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal Presentation Navigation -->
+  <nav class="cine-nav" aria-label="Primary Navigation">
+    <div class="brand">For Basbosa ❤️</div>
+    <div class="nav-chapters">
+      <a href="#scene-1">Beginning</a>
+      <a href="#scene-2">Art of You</a>
+      <a href="#scene-3">I Adore</a>
+      <a href="#scene-4">Happiness</a>
+      <a href="#scene-5">Letter</a>
+      <a href="#scene-6">Finale</a>
+    </div>
+    <div class="nav-right">
+      <button type="button" class="chime-btn" id="chimeToggle">Chimes: Off</button>
+    <div class="nav-right"></div>
+  </nav>
+
+  <main>
+    <!-- ============================================================
+         SCENE 1: THE BEGINNING
+    ============================================================ -->
+    <section id="scene-1" class="scene scene-hero">
+      <div class="hero-copy reveal visible">
+        <span class="eyebrow">01 · The Beginning</span>
+        <h1 class="hero-quote">Some people quietly turn ordinary days into <em>the ones you keep.</em></h1>
+        <p class="hero-lead">
+          This isn’t a summary of a calendar or a list of dates. It’s simply a quiet thank you—for your warmth, your laughter, and the way being yourself makes everything feel lighter.
+        </p>
+        <a href="#scene-2" class="hero-cta">Begin the Story ↓</a>
+      </div>
+
+      <div class="hero-visual reveal visible">
+        <div class="hero-frame-border">
+          <div class="photo-frame" data-slot="IMG-20260912-WA0034.jpg" data-type="image" data-caption="My favorite kind of calm, right in the frame.">
+            <div class="photo-emblem">
+              <svg viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+              <span>Opening Frame</span>
+            </div>
+          </div>
+        </div>
+        <p class="hero-frame-note">My favorite kind of calm.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCENE 2: THE ART OF YOU
+    ============================================================ -->
+    <section id="scene-2" class="scene scene-art">
+      <div class="scene-intro reveal">
+        <div>
+          <span class="eyebrow">02 · The Art of You</span>
+          <h2 class="scene-heading">The Art of You</h2>
+        </div>
+        <p class="scene-sub">Two quiet frames, and the effortless grace that makes each one worth keeping.</p>
+      </div>
+
+      <div class="editorial-spread">
+        <div class="spread-row row-1 reveal">
+          <div class="editorial-portrait aspect-wide">
+            <div class="photo-frame" data-slot="IMG-20240721-WA0000.jpg" data-type="image" data-caption="Effortless warmth, caught without a pose.">
+              <div class="photo-emblem">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4V2M12 22V20M4 12H2M22 12H20"/></svg>
+                <span>Portrait I</span>
+              </div>
+            </div>
+          </div>
+          <div class="editorial-note">
+            <span class="editorial-num">01</span>
+            <p>Effortless warmth, caught without a pose.</p>
+            <span class="editorial-sub">The quiet smile that shows up naturally before you even realize anyone is looking.</span>
+          </div>
+        </div>
+
+        <div class="spread-row row-2 reveal">
+          <div class="editorial-note">
+            <span class="editorial-num">02</span>
+            <p>Sunlight always seems to agree with you.</p>
+            <span class="editorial-sub">Bright, unhurried, and completely yourself in the middle of an ordinary afternoon.</span>
+          </div>
+          <div class="editorial-portrait aspect-tall">
+            <div class="photo-frame" data-slot="IMG-20240823-WA0007.jpg" data-type="image" data-caption="Sunlight always seems to agree with you.">
+              <div class="photo-emblem">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4V2M12 22V20M4 12H2M22 12H20"/></svg>
+                <span>Portrait II</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCENE 3: EVERYTHING I ADORE
+    ============================================================ -->
+    <section id="scene-3" class="scene scene-adore">
+      <div class="adore-inner reveal">
+        <span class="eyebrow">03 · Everything I Adore</span>
+        <h2 class="scene-heading" style="margin-top:0.5rem;">Everything I Adore</h2>
+
+        <div class="adore-tabs" role="tablist" aria-label="Qualities of Basbosa">
+          <button type="button" class="adore-tab active" role="tab" aria-selected="true" data-key="beauty">Beauty</button>
+          <button type="button" class="adore-tab" role="tab" aria-selected="false" data-key="smile">Smile</button>
+          <button type="button" class="adore-tab" role="tab" aria-selected="false" data-key="eyes">Eyes</button>
+          <button type="button" class="adore-tab" role="tab" aria-selected="false" data-key="personality">Personality</button>
+          <button type="button" class="adore-tab" role="tab" aria-selected="false" data-key="kindness">Kindness</button>
+          <button type="button" class="adore-tab" role="tab" aria-selected="false" data-key="soul">Soul</button>
+        </div>
+
+        <div class="adore-stage" id="adoreStage">
+          <div class="adore-visual">
+            <div class="photo-frame" id="adorePhotoFrame" data-slot="IMG-20260815-WA0002.jpg" data-type="image" data-caption="Calm company and a warm smile across the table.">
+              <div class="photo-emblem">
+                <svg viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+                <span>Frame</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="adore-reflection-col">
+            <div class="adore-index-col">
+              <span class="adore-number" id="adoreNum">01</span>
+              <span class="hairline"></span>
+              <span class="adore-quality-label" id="adoreLabel">Beauty</span>
+            </div>
+            <p class="adore-reflection" id="adoreText">
+              It is never loud or rehearsed. You carry a natural elegance that feels effortless—the kind people notice immediately and remember quietly afterwards.
+            </p>
+          </div>
+        </div>
+
+        <div class="adore-mini-strip">
+          <div class="adore-mini-card">
+            <div class="photo-frame" data-slot="IMG-20260815-WA0002.jpg" data-type="image" data-caption="Calm company and a warm smile across the table.">
+              <div class="photo-emblem">
+                <svg viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+                <span>Grace</span>
+              </div>
+            </div>
+            <div class="adore-mini-cap">Grace in every quiet moment.</div>
+          </div>
+          <div class="adore-mini-card">
+            <div class="photo-frame" data-slot="IMG-20260815-WA0004.jpg" data-type="image" data-caption="Right after the joke—my favorite kind of honest.">
+              <div class="photo-emblem">
+                <svg viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+                <span>Laughter</span>
+              </div>
+            </div>
+            <div class="adore-mini-cap">That unguarded laughter.</div>
+          </div>
+          <div class="adore-mini-card">
+            <div class="photo-frame" data-slot="IMG-20240822-WA0022.jpg" data-type="image" data-caption="Bright sky, brighter mood.">
+              <div class="photo-emblem">
+                <svg viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+                <span>Warmth</span>
+              </div>
+            </div>
+            <div class="adore-mini-cap">Bright sky, brighter mood.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCENE 4: LITTLE PIECES OF HAPPINESS
+    ============================================================ -->
+    <section id="scene-4" class="scene scene-happiness">
+      <div class="scene-intro reveal">
+        <div>
+          <span class="eyebrow">04 · Little Pieces of Happiness</span>
+          <h2 class="scene-heading">Little Pieces of Happiness</h2>
+        </div>
+        <p class="scene-sub">Unfiltered laughter, playful clips, and the evenings that never feel ordinary.</p>
+      </div>
+
+      <div class="story-trio reveal">
+        <div class="story-card video-feature" id="videoCard">
+          <div class="photo-frame" data-slot="VID-20251205-WA0010.mp4" data-type="video" data-caption="A little motion, a whole lot of you.">
+            <div class="photo-emblem">
+              <svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>
+              <span>Motion Clip</span>
+            </div>
+          </div>
+          <div class="custom-video-controls">
+            <button type="button" class="vc-btn" id="vcPlayBtn">Play</button>
+            <div class="vc-progress" id="vcProgress"><div class="vc-progress-bar" id="vcBar"></div></div>
+            <button type="button" class="vc-btn" id="vcMuteBtn">Muted</button>
+          </div>
+        </div>
+
+        <div class="story-side-stack">
+          <div class="story-card side-photo">
+            <div class="photo-frame" data-slot="IMG-20260815-WA0003.jpg" data-type="image" data-caption="Proof that we never take ourselves too seriously.">
+              <div class="photo-emblem">
+                <svg viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+                <span>Moment I</span>
+              </div>
+            </div>
+            <div class="masonry-caption">Proof that we never take ourselves too seriously.</div>
+          </div>
+
+          <div class="story-card side-photo">
+            <div class="photo-frame" data-slot="IMG-20250404-WA0022.jpg" data-type="image" data-caption="A little wink, a warm glow, and an easy evening.">
+              <div class="photo-emblem">
+                <svg viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+                <span>Moment II</span>
+              </div>
+            </div>
+            <div class="masonry-caption">A little wink, a warm glow, and an easy evening.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCENE 5: WORDS I MEAN
+    ============================================================ -->
+    <section id="scene-5" class="scene scene-letter">
+      <div class="reveal">
+        <span class="eyebrow">05 · Words I Mean</span>
+        <h2 class="scene-heading" style="margin-top:0.5rem;">Words I Mean</h2>
+      </div>
+
+      <div class="letter-stage reveal">
+        <div class="envelope-wrap" id="envelopeWrap">
+          <div class="envelope-flap"></div>
+          <button type="button" class="wax-seal-btn" id="openLetterBtn">
+            Open<br />Letter
+          </button>
+        </div>
+
+        <article class="letter-paper" id="letterPaper" aria-label="Personal Letter to Basbosa">
+          <div class="letter-polaroid">
+            <div class="photo-frame" data-slot="IMG-20260912-WA0036.jpg" data-type="image" data-caption="The quiet confidence that turns a simple room into a photograph.">
+              <div class="photo-emblem">
+                <svg viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+                <span>Always</span>
+              </div>
+            </div>
+            <span class="letter-polaroid-cap">Simply you.</span>
+          </div>
+
+          <div class="letter-salutation">Dear Basbosa,</div>
+          <div class="letter-body">
+            <p>
+              I wanted to make something small and honest—not because it takes a special date to appreciate you, but because it’s easy to let the best things go unsaid.
+            </p>
+            <p>
+              Thank you for being the kind of person who makes conversations feel effortless and ordinary days feel lighter. Thank you for the warmth you bring without trying, for your honesty, your kindness, and the way you always make space for real laughter.
+            </p>
+            <p>
+              Looking through these simple photos reminded me how much beauty lives in the small moments—none of them staged, all of them worth keeping.
+            </p>
+          </div>
+          <div class="letter-sign">Always grateful for you. ❤️</div>
+          <button type="button" class="letter-reclose" id="closeLetterBtn">Fold Letter</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCENE 6: TO MORE BEAUTIFUL MOMENTS
+    ============================================================ -->
+    <section id="scene-6" class="scene scene-finale">
+      <div class="reveal">
+        <span class="eyebrow">06 · To More Beautiful Moments</span>
+        <h2 class="finale-heading">Happy New Year, Basbosa ❤️</h2>
+        <p class="finale-wishes">
+          May the year ahead bring you genuine joy, quiet peace of mind, easy laughter, and plenty of moments worth keeping—and may we keep sharing even better ones together.
+        </p>
+        <p class="finale-closing">Thank you for being part of my life. ❤️</p>
+        <button type="button" class="fireworks-btn" id="fireworksBtn">Celebrate with Fireworks</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo Preview">
+    <button type="button" class="lightbox-close" id="lightboxClose">Close</button>
+    <div class="lightbox-inner">
+      <img class="lightbox-media" id="lightboxImg" src="" alt="" />
+      <p class="lightbox-caption" id="lightboxCap"></p>
+    </div>
+  </div>
+
+  <!-- Persistent Background Soundtrack (Plays continuously across all 6 scenes) -->
+  <audio id="bg-soundtrack" loop preload="auto" playsinline>
+    <source src="WhatsApp Audio 2026-12-27 at 1.41.51 PM.mpeg" type="audio/mpeg" />
+  </audio>
+
+  <!-- Minimal Floating Music Indicator -->
+  <button type="button" class="music-indicator" id="music-indicator" aria-label="Toggle soundtrack" title="Soundtrack">
+    <span class="eq-bars" aria-hidden="true">
+      <i></i><i></i><i></i>
+    </span>
+    <span id="music-status">PAUSED</span>
+  </button>
+
+  <!-- Discreet Owner Mode Toggle (Hidden from Presentation View) -->
+  <button type="button" class="owner-toggle-btn" id="ownerToggleBtn">Owner Mode</button>
+
+  <aside class="owner-drawer" id="ownerDrawer" aria-label="Owner Media Drawer">
+    <div class="owner-drawer-head">
+      <div class="owner-drawer-title">Owner Media Manager</div>
+      <button type="button" class="vc-btn" id="ownerCloseBtn">Close</button>
+    </div>
+    <div class="owner-bulk-box">
+      <label for="bulkInput" class="owner-bulk-btn">Bulk Upload All Files</label>
+      <input id="bulkInput" class="hidden-input" type="file" multiple accept="image/*,video/*" />
+      <p class="owner-status" id="bulkStatus">Select your 10 original files to auto-match by filename.</p>
+    </div>
+    <div class="owner-bulk-box">
+      <label for="audioInput" class="owner-bulk-btn">Custom Soundtrack (MP3/MPEG)</label>
+      <input id="audioInput" class="hidden-input" type="file" accept="audio/*,.mp3,.mpeg" />
+      <p class="owner-status" id="audioStatus">Default: WhatsApp Audio 2026-12-27 at 1.41.51 PM.mpeg</p>
+    </div>
+    <div class="owner-slot-list" id="ownerSlotList"></div>
+  </aside>
+
+  <script>
+    /* ============================================================
+       ALL 10 ORIGINAL MEDIA SLOTS
+    ============================================================ */
+    const MEDIA_SLOTS = [
+      { name: "IMG-20260912-WA0034.jpg", label: "Scene 1 — Opening Hero", type: "image" },
+      { name: "IMG-20240721-WA0000.jpg", label: "Scene 2 — Pasta Candid", type: "image" },
+      { name: "IMG-20240823-WA0007.jpg", label: "Scene 2 — Sunlit Smile", type: "image" },
+      { name: "IMG-20260815-WA0002.jpg", label: "Scene 3 — Warm Café Smile", type: "image" },
+      { name: "IMG-20260815-WA0004.jpg", label: "Scene 3 — Genuine Laughter", type: "image" },
+      { name: "IMG-20240822-WA0022.jpg", label: "Scene 3 — Bright Outdoor", type: "image" },
+      { name: "VID-20251205-WA0010.mp4", label: "Scene 4 — Cozy Video Clip", type: "video" },
+      { name: "IMG-20260815-WA0003.jpg", label: "Scene 4 — Playful Filter", type: "image" },
+      { name: "IMG-20250404-WA0022.jpg", label: "Scene 4 — Neon Night Out", type: "image" },
+      { name: "IMG-20260912-WA0036.jpg", label: "Scene 5 — Letter Polaroid", type: "image" }
+    ];
+
+    const mediaStore = new Map();
+
+    function applyMediaToFrames(slotName) {
+      const entry = mediaStore.get(slotName);
+      if (!entry) return;
+      document.querySelectorAll(`.photo-frame[data-slot="${slotName}"]`).forEach(frame => {
+        const oldMedia = frame.querySelector("img, video");
+        if (oldMedia) oldMedia.remove();
+
+        if (entry.type === "video") {
+          const video = document.createElement("video");
+          video.src = entry.url;
+          video.muted = true;
+          video.loop = true;
+          video.playsInline = true;
+          frame.appendChild(video);
+          bindVideoControls(video);
+        } else {
+          const img = document.createElement("img");
+          img.src = entry.url;
+          img.alt = frame.dataset.caption || slotName;
+          frame.appendChild(img);
+        }
+        frame.classList.add("has-media");
+      });
+      renderOwnerSlots();
+    }
+
+    function storeFile(slotName, file) {
+      if (!file) return;
+      const isVideo = file.type.startsWith("video/") || slotName.toLowerCase().endsWith(".mp4");
+      const prev = mediaStore.get(slotName);
+      if (prev && prev.url) URL.revokeObjectURL(prev.url);
+      const url = URL.createObjectURL(file);
+      mediaStore.set(slotName, { url, type: isVideo ? "video" : "image", filename: file.name });
+      applyMediaToFrames(slotName);
+    }
+
+    /* ============================================================
+       OWNER DRAWER (BULK + INDIVIDUAL)
+    ============================================================ */
+    const ownerDrawer = document.getElementById("ownerDrawer");
+    const ownerToggleBtn = document.getElementById("ownerToggleBtn");
+    const ownerCloseBtn = document.getElementById("ownerCloseBtn");
+    const ownerSlotList = document.getElementById("ownerSlotList");
+    const bulkInput = document.getElementById("bulkInput");
+    const bulkStatus = document.getElementById("bulkStatus");
+
+    ownerToggleBtn.addEventListener("click", () => ownerDrawer.classList.add("open"));
+    ownerCloseBtn.addEventListener("click", () => ownerDrawer.classList.remove("open"));
+
+    function renderOwnerSlots() {
+      ownerSlotList.innerHTML = "";
+      MEDIA_SLOTS.forEach((slot, idx) => {
+        const loaded = mediaStore.has(slot.name);
+        const row = document.createElement("div");
+        row.className = "owner-slot-row";
+
+        const meta = document.createElement("div");
+        meta.className = "owner-slot-meta";
+        const nameEl = document.createElement("div");
+        nameEl.className = "owner-slot-name";
+        nameEl.textContent = slot.name;
+        const stateEl = document.createElement("div");
+        stateEl.className = "owner-slot-state" + (loaded ? " loaded" : "");
+        stateEl.textContent = loaded ? `${slot.label} · Loaded` : slot.label;
+        meta.appendChild(nameEl);
+        meta.appendChild(stateEl);
+
+        const inputId = `slot-input-${idx}`;
+        const label = document.createElement("label");
+        label.className = "owner-pick-label";
+        label.htmlFor = inputId;
+        label.textContent = loaded ? "Replace" : "Upload";
+
+        const input = document.createElement("input");
+        input.id = inputId;
+        input.type = "file";
+        input.className = "hidden-input";
+        input.accept = slot.type === "video" ? "video/*" : "image/*";
+        input.addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (file) storeFile(slot.name, file);
+        });
+
+        row.appendChild(meta);
+        row.appendChild(label);
+        row.appendChild(input);
+        ownerSlotList.appendChild(row);
+      });
+    }
+
+    bulkInput.addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      let matched = 0;
+      files.forEach(file => {
+        const match = MEDIA_SLOTS.find(s => s.name.toLowerCase() === file.name.toLowerCase());
+        if (match) {
+          storeFile(match.name, file);
+          matched++;
+        }
+      });
+      bulkStatus.textContent = matched > 0
+        ? `Matched and placed ${matched} of ${files.length} file(s).`
+        : "No exact filename matches found—use individual Upload buttons below.";
+    });
+
+    /* ============================================================
+       PERSISTENT CUSTOM SOUNDTRACK (AUTOPLAY + FIRST INTERACTION)
+    ============================================================ */
+    const bgSoundtrack = document.getElementById("bg-soundtrack");
+    const musicIndicator = document.getElementById("music-indicator");
+    const musicStatus = document.getElementById("music-status");
+    const audioInput = document.getElementById("audioInput");
+    const audioStatus = document.getElementById("audioStatus");
+    let customAudioUrl = null;
+    let unlockBound = false;
+
+    function setIndicatorState(playing, label) {
+      if (musicIndicator) {
+        musicIndicator.classList.toggle("is-playing", playing);
+        musicIndicator.setAttribute("aria-pressed", String(playing));
+      }
+      if (musicStatus) {
+        musicStatus.textContent = label || (playing ? "PLAYING" : "PAUSED");
+      }
+    }
+
+    function removeUnlockListeners() {
+      if (!unlockBound) return;
+      unlockBound = false;
+      document.removeEventListener("click", handleFirstInteraction);
+      document.removeEventListener("touchstart", handleFirstInteraction);
+      document.removeEventListener("keydown", handleFirstInteraction);
+    }
+
+    function handleFirstInteraction(e) {
+      if (musicIndicator && musicIndicator.contains(e.target)) return;
+      if (bgSoundtrack && bgSoundtrack.paused) {
+        tryPlaySoundtrack();
+      } else {
+        removeUnlockListeners();
+      }
+    }
+
+    function bindUnlockListeners() {
+      if (unlockBound) return;
+      unlockBound = true;
+      document.addEventListener("click", handleFirstInteraction, { passive: true });
+      document.addEventListener("touchstart", handleFirstInteraction, { passive: true });
+      document.addEventListener("keydown", handleFirstInteraction, { passive: true });
+    }
+
+    function tryPlaySoundtrack() {
+      if (!bgSoundtrack) return Promise.resolve(false);
+      bgSoundtrack.muted = false;
+      return bgSoundtrack.play()
+        .then(() => {
+          removeUnlockListeners();
+          return true;
+        })
+        .catch(() => {
+          setIndicatorState(false, "PAUSED");
+          bindUnlockListeners();
+          return false;
+        });
+    }
+
+    if (bgSoundtrack) {
+      bgSoundtrack.loop = true;
+      bgSoundtrack.volume = 0.85;
+      bgSoundtrack.muted = false;
+
+      bgSoundtrack.addEventListener("play", () => setIndicatorState(true, "PLAYING"));
+      bgSoundtrack.addEventListener("playing", () => setIndicatorState(true, "PLAYING"));
+      bgSoundtrack.addEventListener("pause", () => setIndicatorState(false, "PAUSED"));
+      bgSoundtrack.addEventListener("error", () => {
+        setIndicatorState(false, "ERROR");
+        if (audioStatus && !customAudioUrl) {
+          audioStatus.textContent = "Keep 'WhatsApp Audio 2026-12-27 at 1.41.51 PM.mpeg' in the same folder as index.html, or upload it above.";
+        }
+      });
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", tryPlaySoundtrack);
+      } else {
+        tryPlaySoundtrack();
+      }
+    }
+
+    if (musicIndicator) {
+      musicIndicator.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!bgSoundtrack) return;
+        if (bgSoundtrack.paused) {
+          tryPlaySoundtrack();
+        } else {
+          bgSoundtrack.pause();
+        }
+      });
+    }
+
+    if (audioInput) {
+      audioInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !bgSoundtrack) return;
+        if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+        customAudioUrl = URL.createObjectURL(file);
+        bgSoundtrack.src = customAudioUrl;
+        bgSoundtrack.load();
+        if (audioStatus) {
+          audioStatus.textContent = `Loaded: ${file.name}`;
+        }
+        tryPlaySoundtrack();
+      });
+    }
+
+    renderOwnerSlots();
+
+    /* ============================================================
+       VIDEO CONTROLS
+    ============================================================ */
+    const vcPlayBtn = document.getElementById("vcPlayBtn");
+    const vcMuteBtn = document.getElementById("vcMuteBtn");
+    const vcProgress = document.getElementById("vcProgress");
+    const vcBar = document.getElementById("vcBar");
+    let activeVideo = null;
+
+    function bindVideoControls(video) {
+      activeVideo = video;
+      video.addEventListener("timeupdate", () => {
+        if (video.duration) {
+          vcBar.style.width = `${(video.currentTime / video.duration) * 100}%`;
+        }
+      });
+      video.addEventListener("play", () => { vcPlayBtn.textContent = "Pause"; });
+      video.addEventListener("pause", () => { vcPlayBtn.textContent = "Play"; });
+    }
+
+    vcPlayBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!activeVideo) return;
+      if (activeVideo.paused) activeVideo.play();
+      else activeVideo.pause();
+    });
+
+    vcMuteBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!activeVideo) return;
+      activeVideo.muted = !activeVideo.muted;
+      vcMuteBtn.textContent = activeVideo.muted ? "Muted" : "Sound";
+    });
+
+    vcProgress.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!activeVideo || !activeVideo.duration) return;
+      const rect = vcProgress.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      activeVideo.currentTime = pct * activeVideo.duration;
+    });
+
+    /* ============================================================
+       SCENE 3: EVERYTHING I ADORE — INTERACTIVE SWITCHER
+    ============================================================ */
+    const ADORE_CONTENT = {
+      beauty: {
+        num: "01",
+        label: "Beauty",
+        slot: "IMG-20260815-WA0002.jpg",
+        caption: "Calm company and a warm smile across the table.",
+        text: "It is never loud or rehearsed. You carry a natural elegance that feels effortless—the kind people notice immediately and remember quietly afterwards."
+      },
+      smile: {
+        num: "02",
+        label: "Smile",
+        slot: "IMG-20260815-WA0004.jpg",
+        caption: "Right after the joke—my favorite kind of honest.",
+        text: "It changes the temperature of a whole moment. Honest, unhurried, and completely your own—it turns even an ordinary afternoon into something worth keeping."
+      },
+      eyes: {
+        num: "03",
+        label: "Eyes",
+        slot: "IMG-20240822-WA0022.jpg",
+        caption: "Bright sky, brighter mood.",
+        text: "They tell the truth before you finish a sentence. Warm when you listen, bright when something amuses you, and full of quiet depth."
+      },
+      personality: {
+        num: "04",
+        label: "Personality",
+        slot: "IMG-20260815-WA0004.jpg",
+        caption: "Right after the joke—my favorite kind of honest.",
+        text: "Thoughtful without being heavy, playful without trying too hard. You have a rhythm that makes conversations feel easy from the very first minute."
+      },
+      kindness: {
+        num: "05",
+        label: "Kindness",
+        slot: "IMG-20260815-WA0002.jpg",
+        caption: "Calm company and a warm smile across the table.",
+        text: "Not the kind performed for an audience, but the real kind—patience in small moments, genuine care, and a gentleness that never asks for credit."
+      },
+      soul: {
+        num: "06",
+        label: "Soul",
+        slot: "IMG-20240822-WA0022.jpg",
+        caption: "Bright sky, brighter mood.",
+        text: "Calm, sincere, and grounded. Being around you feels like breathing a little easier—like you make space for people to simply be themselves."
+      }
+    };
+
+    const adoreStage = document.getElementById("adoreStage");
+    const adoreNum = document.getElementById("adoreNum");
+    const adoreLabel = document.getElementById("adoreLabel");
+    const adoreText = document.getElementById("adoreText");
+    const adorePhotoFrame = document.getElementById("adorePhotoFrame");
+
+    document.querySelectorAll(".adore-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        if (tab.classList.contains("active")) return;
+        document.querySelectorAll(".adore-tab").forEach(t => {
+          t.classList.remove("active");
+          t.setAttribute("aria-selected", "false");
+        });
+        tab.classList.add("active");
+        tab.setAttribute("aria-selected", "true");
+
+        const data = ADORE_CONTENT[tab.dataset.key];
+        adoreStage.classList.add("switching");
+        setTimeout(() => {
+          adoreNum.textContent = data.num;
+          adoreLabel.textContent = data.label;
+          adoreText.textContent = data.text;
+          adorePhotoFrame.dataset.slot = data.slot;
+          adorePhotoFrame.dataset.caption = data.caption;
+
+          const existing = adorePhotoFrame.querySelector("img");
+          if (existing) existing.remove();
+          const entry = mediaStore.get(data.slot);
+          if (entry && entry.type === "image") {
+            const img = document.createElement("img");
+            img.src = entry.url;
+            img.alt = data.caption;
+            adorePhotoFrame.appendChild(img);
+            adorePhotoFrame.classList.add("has-media");
+          } else {
+            adorePhotoFrame.classList.remove("has-media");
+          }
+          adoreStage.classList.remove("switching");
+        }, 250);
+      });
+    });
+
+    /* ============================================================
+       SCENE 5: INTERACTIVE ENVELOPE & LETTER
+    ============================================================ */
+    const envelopeWrap = document.getElementById("envelopeWrap");
+    const openLetterBtn = document.getElementById("openLetterBtn");
+    const closeLetterBtn = document.getElementById("closeLetterBtn");
+    const letterPaper = document.getElementById("letterPaper");
+
+    openLetterBtn.addEventListener("click", () => {
+      envelopeWrap.classList.add("hidden");
+      letterPaper.style.display = "block";
+      requestAnimationFrame(() => letterPaper.classList.add("visible"));
+    });
+
+    closeLetterBtn.addEventListener("click", () => {
+      letterPaper.classList.remove("visible");
+      setTimeout(() => {
+        letterPaper.style.display = "none";
+        envelopeWrap.classList.remove("hidden");
+      }, 450);
+    });
+
+    /* ============================================================
+       LIGHTBOX VIEWER
+    ============================================================ */
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxCap = document.getElementById("lightboxCap");
+    const lightboxClose = document.getElementById("lightboxClose");
+
+    document.addEventListener("click", (e) => {
+      const frame = e.target.closest(".photo-frame");
+      if (!frame || frame.dataset.type === "video") return;
+      const img = frame.querySelector("img");
+      if (!img) return;
+      lightboxImg.src = img.src;
+      lightboxCap.textContent = frame.dataset.caption || "";
+      lightbox.classList.add("open");
+    });
+
+    lightboxClose.addEventListener("click", () => lightbox.classList.remove("open"));
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) lightbox.classList.remove("open");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") lightbox.classList.remove("open");
+    });
+
+    /* ============================================================
+       SCROLL REVEAL OBSERVER
+    ============================================================ */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    }, { threshold: 0.14 });
+
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+    /* ============================================================
+       DRIFTING GOLDEN & ROSE-GOLD BOKEH PARTICLES
+    ============================================================ */
+    const bokehCanvas = document.getElementById("bokehCanvas");
+    const bCtx = bokehCanvas.getContext("2d");
+    let bokehParticles = [];
+
+    function resizeBokeh() {
+      bokehCanvas.width = window.innerWidth;
+      bokehCanvas.height = window.innerHeight;
+    }
+
+    function initBokeh() {
+      resizeBokeh();
+      bokehParticles = Array.from({ length: 42 }, () => ({
+        x: Math.random() * bokehCanvas.width,
+        y: Math.random() * bokehCanvas.height,
+        r: Math.random() * 2.6 + 0.8,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: -Math.random() * 0.35 - 0.12,
+        alpha: Math.random() * 0.45 + 0.15,
+        color: Math.random() > 0.35 ? "214, 183, 121" : "185, 135, 135"
+      }));
+    }
+
+    function animateBokeh() {
+      bCtx.clearRect(0, 0, bokehCanvas.width, bokehCanvas.height);
+      bokehParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -10) { p.y = bokehCanvas.height + 10; p.x = Math.random() * bokehCanvas.width; }
+        if (p.x < -10) p.x = bokehCanvas.width + 10;
+        if (p.x > bokehCanvas.width + 10) p.x = -10;
+        bCtx.beginPath();
+        bCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        bCtx.fillStyle = `rgba(${p.color}, ${p.alpha})`;
+        bCtx.fill();
+      });
+      requestAnimationFrame(animateBokeh);
+    }
+
+    /* ============================================================
+       GOLDEN / ROSE-GOLD / CREAM FIREWORKS FINALE
+    ============================================================ */
+    const fwCanvas = document.getElementById("fireworksCanvas");
+    const fCtx = fwCanvas.getContext("2d");
+    const fireworksBtn = document.getElementById("fireworksBtn");
+    let sparks = [];
+    let fwActive = false;
+
+    function resizeFireworks() {
+      fwCanvas.width = window.innerWidth;
+      fwCanvas.height = window.innerHeight;
+    }
+
+    function spawnBurst(x, y) {
+      const palette = ["#D6B779", "#F4EBDD", "#B98787", "#E8CFA0"];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      for (let i = 0; i < 48; i++) {
+        const angle = (Math.PI * 2 * i) / 48;
+        const speed = Math.random() * 3.8 + 1.4;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color
+        });
+      }
+    }
+
+    function animateFireworks() {
+      fCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+      sparks = sparks.filter(s => s.alpha > 0.02);
+      sparks.forEach(s => {
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.045;
+        s.alpha *= 0.965;
+        fCtx.beginPath();
+        fCtx.arc(s.x, s.y, 2.1, 0, Math.PI * 2);
+        fCtx.fillStyle = s.color;
+        fCtx.globalAlpha = s.alpha;
+        fCtx.fill();
+      });
+      fCtx.globalAlpha = 1;
+      if (fwActive || sparks.length > 0) {
+        requestAnimationFrame(animateFireworks);
+      } else {
+        fwCanvas.classList.remove("active");
+      }
+    }
+
+    fireworksBtn.addEventListener("click", () => {
+      fwCanvas.classList.add("active");
+      fwActive = true;
+      spawnBurst(fwCanvas.width * 0.3, fwCanvas.height * 0.35);
+      spawnBurst(fwCanvas.width * 0.7, fwCanvas.height * 0.3);
+      setTimeout(() => spawnBurst(fwCanvas.width * 0.5, fwCanvas.height * 0.25), 420);
+      setTimeout(() => spawnBurst(fwCanvas.width * 0.22, fwCanvas.height * 0.45), 900);
+      setTimeout(() => spawnBurst(fwCanvas.width * 0.78, fwCanvas.height * 0.4), 1350);
+      setTimeout(() => { fwActive = false; }, 2200);
+      animateFireworks();
+    });
+
+    window.addEventListener("resize", () => {
+      resizeBokeh();
+      resizeFireworks();
+    });
+
+    window.addEventListener("load", () => {
+      initBokeh();
+      resizeFireworks();
+      animateBokeh();
+    });
+  </script>
+</body>
+</html>
